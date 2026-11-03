@@ -3,7 +3,7 @@ image: oven/bun:1.4.2
 
 include:
   - project: quip.network/ci-templates
-    ref: v1.1.1
+    ref: v1.2.0
     file: templates/dependency-gate.yml
 
 # No other job runs on a stable tag. GitLab creates no pipeline when only .pre and
