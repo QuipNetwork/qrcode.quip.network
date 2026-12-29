@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["**"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  dependency-gate:
+    permissions:
+      contents: read
+      packages: read
+      actions: write
+    uses: QuipNetwork/ci-templates/.github/workflows/dependency-gate.yml@a62b9d92abd5054073efccd1a169fbf834ea0070 # ci migration
+    with:
+      image_tag: v1.2.0
+
+  test:
+    needs: dependency-gate
+    runs-on: [self-hosted, linux, amd64, docker]
+    if: >-
+      needs.dependency-gate.result == 'success' &&
+      github.repository_owner == 'QuipNetwork' &&
+      (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event.pull_request.head.repo.full_name == github.repository ||
+       github.event.pull_request.head.repo.full_name == null ||
+       github.event.pull_request.head.repo.full_name == '')
+    permissions:
+      contents: read
+    container:
+      image: oven/bun:1.4.2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install, check, and test
+        run: |
+          set -euo pipefail
+          bun install --frozen-lockfile
+          bunx playwright install --with-deps chromium
+          bun run format:check
+          bun run lint
+          bun run typecheck
+          bun run test
