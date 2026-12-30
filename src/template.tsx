@@ -77,7 +77,7 @@ const appMain = (
       </p>
     </section>
     <footer class="footer">
-      <a href="https://gitlab.com/quip.network/qrcode.quip.network" rel="noopener">
+      <a href="https://github.com/QuipNetwork/qrcode.quip.network" rel="noopener">
         Source (AGPL-3.0)
       </a>
     </footer>
